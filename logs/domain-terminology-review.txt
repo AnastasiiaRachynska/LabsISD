@@ -1,0 +1,21 @@
+Domain terminology review
+
+Source: spec/srs.tex, Definitions and REQ-F-028; spec/openapi.yaml;
+spec/addendum-01-chapter-resource-uri-hierarchy.md.
+
+Changes in src/wnt10/export.js:
+- Renamed the private chapterAssociationId helper to associatedChapterId:
+  the value identifies the associated Chapter, not the association.
+- Renamed the private generalNotes collection and parameter to
+  directBookEntries: it contains direct Book-level Entries not placed under a
+  Chapter, regardless of Entry Type.
+
+Compatibility:
+- The required "General Book Notes" export heading remains unchanged.
+- Public service methods, API paths and fields, stored data, and export
+  content remain unchanged. Local Book and Chapter "name" fields and API
+  "title" fields remain distinct as existing synchronization contracts.
+
+Verification:
+- Export unit, integration, and Expo file-storage suites: 3 passed, 29 tests.
+- npm run lint: passed.

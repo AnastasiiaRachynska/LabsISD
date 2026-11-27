@@ -1,0 +1,38 @@
+API documentation verification
+
+Date: 2026-11-24
+
+Scope:
+- Compared spec/openapi.yaml with the WNT-11 API server routes and handlers
+  in src/wnt11/api-server.js.
+- Checked the API setup exports and JSDoc in src/wnt11/index.js,
+  src/wnt11/database.js, and src/wnt11/api-server.js.
+- Reviewed API workflows described in docs/user-guide.md.
+
+Verification:
+- Parsed the OpenAPI document as version 3.1.0.
+- Found 43 HTTP operations; operationId values are present and unique.
+- Compared documented paths and methods with the server route dispatch.
+- Reviewed authentication, pagination, request fields, ETag preconditions,
+  nested Book/Chapter paths, association behavior, and synchronization rules.
+- The OpenAPI document describes HTTP operations, not JavaScript function
+  exports. The documented server setup exports startApiServer,
+  createApiServer, and createApiDatabase exist; their JSDoc signatures and
+  usage conditions match their implementations.
+
+Discrepancy corrected:
+- The OpenAPI contract previously stated that synchronization cursors expire
+  and that an expired cursor returns HTTP 410. The server signs cursors with
+  the user ID and sequence, but does not implement cursor expiration or a 410
+  response.
+- Updated the specification to describe cursor validation instead: malformed
+  cursors return 400, cursors belonging to another user return 403, and this
+  implementation does not expire cursors.
+- No runtime behavior was changed.
+
+Checks:
+- API integration suites:
+  npx jest tests/wnt-11-backend.test.js tests/wnt-11-api-resource-management.test.js --runInBand
+  Result: 2 suites passed; 33 tests passed.
+- OpenAPI YAML parse and operationId uniqueness check: passed.
+- git diff --check: passed.

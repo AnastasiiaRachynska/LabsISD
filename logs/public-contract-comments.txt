@@ -1,0 +1,26 @@
+Public contract comments
+
+Added structured comments describing purpose, inputs, results, constraints,
+side effects, and error conditions where relevant:
+
+- src/wnt06/entry-capture.js: Entry capture, updates, and lookups.
+- src/wnt07/book-organization.js: Book and Chapter operations, Entry
+  associations, and the distinction between direct and derived Book links.
+- src/wnt08/entry-relationships.js: Entry links and deletion.
+- src/wnt09/entry-search.js: search filters and their matching semantics.
+- src/wnt10/export.js: Entry and Book project exports.
+- src/wnt12/synchronization.js: push, pull, and conflict resolution.
+- src/wnt12/api-session.js and src/wnt12/sync-api.js: authentication,
+  credential storage, token refresh, and synchronization transport.
+- src/bootstrap/: application setup, local database initialization,
+  SQLite adapters, and Expo file storage.
+- src/wnt11/: API database initialization and server creation and startup.
+
+Compatibility:
+- This documentation change does not alter runtime behavior or public APIs.
+- Existing typed JSDoc annotations were preserved.
+
+Verification:
+- npm run lint: passed.
+- npx tsc --noEmit: passed.
+- git diff --check: passed.

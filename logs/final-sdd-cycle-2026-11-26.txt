@@ -1,0 +1,89 @@
+FINAL SDD-CYCLE RECORD
+
+Date: 2026-11-26
+Project: LabsISD
+Disposition: OPEN — final human validation and release decision are pending.
+
+1. SDD CYCLE SUMMARY
+
+The cycle began with a SKED dialogue to establish project boundaries, user
+workflows, decisions, acceptance criteria, and Given–When–Then scenarios.
+These results were recorded in logs/sked-summary.txt. The SRS and traceability
+matrix were then established and audited, followed by implementation and
+verification work recorded in the WNT ticket, test, and gate logs.
+
+The later SRS baseline describes an offline-first mobile client backed by a
+REST API and synchronization service. The traceability matrix maps requirements
+to acceptance evidence, tests, implementation, and user documentation. The
+User Guide discloses that the account/synchronization shell exists but the core
+mobile content workflows are not implemented. A single-file generated API
+reference is available at docs/generated-api.md, with its documented tag
+conventions in docs/jsdoc-tags.md.
+
+2. ADDENDA
+
+- Addendum 01 — Chapter Resource URI Hierarchy:
+  Clarifies nested Chapter routes under a parent Book and refines REQ-F-032;
+  it does not add Chapter capabilities.
+- Addendum 02 — User Authentication & User-Scoped Sync:
+  Adds REQ-F-038 (authentication) and REQ-F-039 (per-user data isolation).
+  Proposed AC-F-038 and AC-F-039 remain pending project-owner review.
+- Addendum 03 — API Health Endpoint:
+  Approved through SPEC-ADDENDUM-GATE. Adds REQ-F-040 for a public,
+  process-liveness-only endpoint; database readiness is explicitly excluded.
+  WNT-18 implementation and test evidence are recorded in logs/.
+
+3. PRINCIPAL HUMAN DECISIONS AND SCOPE HISTORY
+
+The SKED decisions include: an offline-first mobile idea organizer; generated
+titles based on the first 25 content characters with newline truncation;
+safe detachment rather than cascading deletion of Entries when a Book or
+Chapter is deleted; case-insensitive AND search filters; hierarchical exports
+without duplicate Entries; and diagnostic logging without a user-facing log
+screen. The original SKED scope excluded cloud synchronization.
+
+The SPEC-GATE revision dated 2026-10-16 subsequently superseded the standalone,
+offline-only architecture with a REST API server and synchronization, including
+conflict handling. The current SRS specifies .txt export, while the SKED record
+specifies both .txt and .md. These are material differences between recorded
+baselines; this log does not infer a separate owner decision resolving them.
+They should be explicitly reconciled at the final project-owner review.
+
+The project owner's Addendum 03 approval was limited to the liveness endpoint
+and did not approve database readiness or a mobile workflow. Addendum 02's
+proposed acceptance criteria remain unapproved.
+
+The student's latest human assessment was: "я вважаю, що загалом все окей,
+але треба доробити gui та завершити всі кінцеві перевірки після цього."
+This is recorded as conditional acceptance of the general direction, not as
+formal release approval.
+
+4. VALIDATION EVIDENCE
+
+The repository verification recorded on 2026-11-25 reports:
+- npm test -- --runInBand --coverage: 19 suites passed; 236 tests passed;
+  9 tests remain todo; 0 failed. Coverage was 92.15% statements and 86.02%
+  branches, exceeding the configured global 85% thresholds.
+- npm run lint: passed.
+- npx tsc --noEmit: passed.
+- The API documentation review dated 2026-11-24 checked 43 OpenAPI
+  operations against the server implementation.
+
+Subsequent documentation work successfully generated the single-file API
+reference and passed lint and TypeScript checks. The full Jest suite was not
+rerun after those documentation/JSDoc changes.
+
+These automated results do not establish complete acceptance. The verification
+record identifies the following outstanding work:
+- Implement and manually validate mobile content-entry, browsing, search, and
+  export screens; add conflict-resolution UI for choosing local or server data.
+- Complete the nine pending acceptance checks: performance on-device,
+  offline/restart persistence, supported Android/iOS installation, minimum
+  viewport layout, accessibility/text scaling, FIFO diagnostic-log rotation,
+  and confirmation that no diagnostic-log UI is exposed.
+- Verify production HTTPS and physical-device/emulator behavior under a
+  supported Node/Expo environment.
+- Resolve whether REQ-NF-014 requires per-module coverage thresholds; some
+  individual modules are below 85%.
+- Obtain project-owner review of AC-F-038/039 and reconcile the SKED/SRS scope
+  differences noted above.s

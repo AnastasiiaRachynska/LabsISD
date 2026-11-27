@@ -1,0 +1,81 @@
+FINAL REPOSITORY VERIFICATION
+
+Date: 2026-11-25
+Environment: Windows; Node.js v25.1.0; npm 11.6.2.
+Scope: Current working tree, including its existing uncommitted changes.
+
+RESULT
+
+Automated checks passed:
+
+- Command: npm test -- --runInBand --coverage
+  Result: 19 suites passed; 236 tests passed; 9 tests todo; 245 total; 0
+  failed.
+  Coverage: 92.15% statements, 86.02% branches, 98.01% functions, and
+  92.17% lines. Jest's configured global statement and branch thresholds
+  (85% each) passed.
+- Command: npm run lint
+  Result: passed.
+- Command: npx tsc --noEmit
+  Result: passed.
+
+The test run emitted a Node warning about an invalid --localstorage-file path
+and the experimental status of node:sqlite. Neither warning caused a test
+failure.
+
+DOCUMENTATION AND CONTRACT REVIEW
+
+- README setup, run, and check commands match the scripts in package.json.
+- The User Guide's mobile account/synchronization labels and behavior match
+  App.tsx (API account and sync, Save server URL, Create account, Sign in,
+  Sync now, and Sign out). The guide correctly states that mobile screens for
+  capturing and organizing content are not implemented.
+- The latest API documentation review is logs/api-documentation-review.txt,
+  dated 2026-11-24. It compared 43 OpenAPI operations with the API server,
+  checked operation IDs, schemas and usage conditions, and found the
+  documented API setup exports and JSDoc signatures consistent with code.
+  The API server and OpenAPI files have not changed since that review.
+- Addendum 03 and the API contract define GET /api/v1/health as public
+  process-liveness only; they explicitly do not claim database readiness.
+  The full test suite passed, including the API integration suites.
+
+KNOWN GAPS AND SPECIFICATION DEVIATIONS
+
+- The app has an account/synchronization shell, but no mobile content-entry,
+  browsing, search, or export screens. The User Guide and traceability matrix
+  explicitly disclose this scope gap. Search and export are not API
+  operations; content CRUD is available through the REST API.
+- The app displays unresolved synchronization conflicts but has no UI for
+  choosing a local or server version. This is disclosed in the User Guide and
+  traceability matrix.
+- Nine Jest todo tests remain as unverified acceptance work:
+  * REQ-NF-001: save latency on a supported device with 1,000 SQLite Entries.
+  * REQ-NF-002: search latency on a supported device with 1,000 Entries.
+  * REQ-NF-003/004: offline workflows and durable Expo SQLite data after
+    application restart on device.
+  * REQ-NF-007: install and launch on minimum supported Android and iOS.
+  * REQ-NF-008: 360 x 640 dp layout without clipping or horizontal scrolling.
+  * REQ-NF-009: accessibility labels and platform text scaling.
+  * REQ-NF-012: device-local 2 MB FIFO audit-log rotation (two todo cases).
+  * REQ-NF-013: confirmation that no diagnostic-log UI is exposed.
+- Jest enforces 85% coverage globally, not separately for each source module.
+  The global gates passed, but the report shows some individual modules below
+  85%: sqlite-repositories.js branches 83.72%; sqlite-sync-store.js branches
+  80.95%; book-organization.js branches 81.81%; export.js branches 79.71%;
+  wnt11/database.js statements 77.77% and branches 0%; and
+  wnt12/synchronization.js statements 82.65%. If REQ-NF-014 requires each
+  module or component to independently meet both thresholds, that compliance
+  is not demonstrated and needs owner interpretation or additional tests.
+- Production HTTPS and physical-device/emulator acceptance were not verified.
+  The README documents local HTTP development and recommends a TLS-terminating
+  reverse proxy for production; the traceability matrix marks HTTPS evidence
+  as pending.
+- Addendum 02's proposed AC-F-038 and AC-F-039 remain subject to project-owner
+  review; they are not represented as approved acceptance criteria.
+- Node.js 25 is unsupported by the project's Expo SDK 58 compatibility
+  requirements documented in README.md. The automated checks above passed on
+  Node 25, but this run does not verify starting the Expo app or device
+  behavior under a supported Node version.
+- The historical GATE-2 disposition in logs/implementation-gate.txt is dated
+  2026-11-10. This verification does not replace current manual acceptance,
+  project-owner review, or a new GO/NO-GO decision.
