@@ -25,6 +25,36 @@ The server shall strictly scope all server-side domain records, associations, En
 
 The server shall reject attempts to reference another user's records with `403 Forbidden`. Synchronization cursors and change acknowledgements shall be usable only within the authenticated user's scope. User-scoped isolation shall apply to both online API operations and offline changes when they are synchronized.
 
+## Proposed acceptance criteria
+
+The following criteria are derived from REQ-F-038 and REQ-F-039 to complete
+traceability. They require project-owner review before being treated as
+approved acceptance criteria.
+
+### AC-F-038 — Account authentication
+
+Given a valid email address and a password containing at least eight
+characters, when a client registers the account, the API creates the account.
+When the client submits valid credentials to the login endpoint, the API
+returns an access token and a refresh token; the access token expires after
+900 seconds and its JWT `sub` claim equals the user's `userId`. A request to
+the profile endpoint with that access token returns that user's profile.
+Exchanging a valid refresh token returns a new access token and refresh token,
+and the exchanged refresh token is no longer valid. Invalid credentials or
+missing, invalid, or expired access tokens are rejected with the documented
+authentication error response.
+
+### AC-F-039 — User-scoped data isolation
+
+Given two distinct users with separate authenticated sessions, when either
+user attempts to retrieve or change the other user's records, associations,
+Entry Links, or synchronization state, the API denies access with
+`403 Forbidden` and does not expose or modify the other user's data. Protected
+requests derive ownership from the validated access token rather than a
+client-supplied `userId`. Push acknowledgements and pull results contain only
+the authenticated user's changes; a synchronization cursor cannot be used
+outside the user scope for which it was issued.
+
 ## Authorization convention
 
 Every request to an Entry, Book, Chapter, Tag, association, Entry Link, or synchronization endpoint shall include:

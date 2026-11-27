@@ -1,4 +1,4 @@
-"use strict";
+'use strict';
 
 const SCHEMA_VERSION = 3;
 
@@ -123,18 +123,27 @@ const SCHEMA_SQL = `
   );
 `;
 
+/**
+ * Enables foreign keys and initializes or migrates the local SQLite schema.
+ * Schema changes and the stored version update run in a transaction.
+ *
+ * @param database - Open Expo SQLite connection supporting async operations.
+ * @returns The same initialized database connection.
+ * @throws {Error} If the connection or schema version is invalid, the database
+ *   is newer than supported, or initialization fails.
+ */
 async function initializeLocalDatabase(database) {
   if (
-    !database ||
-    typeof database.execAsync !== "function" ||
-    typeof database.runAsync !== "function" ||
-    typeof database.getFirstAsync !== "function" ||
-    typeof database.withTransactionAsync !== "function"
+    !database
+    || typeof database.execAsync !== 'function'
+    || typeof database.runAsync !== 'function'
+    || typeof database.getFirstAsync !== 'function'
+    || typeof database.withTransactionAsync !== 'function'
   ) {
-    throw new TypeError("A valid Expo SQLite database connection is required.");
+    throw new TypeError('A valid Expo SQLite database connection is required.');
   }
 
-  await database.execAsync("PRAGMA foreign_keys = ON;");
+  await database.execAsync('PRAGMA foreign_keys = ON;');
   await database.execAsync(`
     CREATE TABLE IF NOT EXISTS app_metadata (
       key TEXT PRIMARY KEY NOT NULL,
@@ -143,12 +152,12 @@ async function initializeLocalDatabase(database) {
   `);
 
   const versionRecord = await database.getFirstAsync(
-    "SELECT value FROM app_metadata WHERE key = ?;",
-    "schema_version",
+    'SELECT value FROM app_metadata WHERE key = ?;',
+    'schema_version',
   );
   const currentVersion = versionRecord ? Number(versionRecord.value) : 0;
   if (!Number.isInteger(currentVersion) || currentVersion < 0) {
-    throw new Error("The local database schema version is invalid.");
+    throw new Error('The local database schema version is invalid.');
   }
   if (currentVersion > SCHEMA_VERSION) {
     throw new Error(
@@ -162,13 +171,13 @@ async function initializeLocalDatabase(database) {
     }
     if (currentVersion === 2) {
       await database.execAsync(
-        "ALTER TABLE pending_changes ADD COLUMN base_version INTEGER;",
+        'ALTER TABLE pending_changes ADD COLUMN base_version INTEGER;',
       );
       await database.execAsync(SCHEMA_SQL);
     }
     await database.runAsync(
-      "INSERT OR REPLACE INTO app_metadata (key, value) VALUES (?, ?);",
-      "schema_version",
+      'INSERT OR REPLACE INTO app_metadata (key, value) VALUES (?, ?);',
+      'schema_version',
       String(SCHEMA_VERSION),
     );
   });

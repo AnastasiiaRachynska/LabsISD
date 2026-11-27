@@ -1,12 +1,12 @@
-"use strict";
+'use strict';
 
-const { startApiServer } = require("./index");
+const { startApiServer } = require('./index');
 
 startApiServer()
   .then(({ server, close }) => {
     const address = server.address();
     console.info(JSON.stringify({
-      event: "api.server.started",
+      event: 'api.server.started',
       host: address.address,
       port: address.port,
     }));
@@ -17,17 +17,17 @@ startApiServer()
       }
       shuttingDown = true;
       close().then(
-        () => console.info(JSON.stringify({ event: "api.server.stopped" })),
+        () => console.info(JSON.stringify({ event: 'api.server.stopped' })),
         (error) => {
-          console.error("WNT-11 API shutdown failed:", error);
+          console.error('WNT-11 API shutdown failed:', error);
           process.exitCode = 1;
         },
       );
     };
-    process.once("SIGINT", shutdown);
-    process.once("SIGTERM", shutdown);
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
   })
   .catch((error) => {
-    console.error("WNT-11 API startup failed:", error);
+    console.error('WNT-11 API startup failed:', error);
     process.exitCode = 1;
   });

@@ -1,8 +1,8 @@
-import { StatusBar } from "expo-status-bar";
-import * as Crypto from "expo-crypto";
-import * as SecureStore from "expo-secure-store";
-import * as SQLite from "expo-sqlite";
-import { useEffect, useState } from "react";
+import { StatusBar } from 'expo-status-bar';
+import * as Crypto from 'expo-crypto';
+import * as SecureStore from 'expo-secure-store';
+import * as SQLite from 'expo-sqlite';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -12,47 +12,187 @@ import {
   Text,
   TextInput,
   View,
-} from "react-native";
-import { createApplication } from "./src/bootstrap/create-application";
-import { createApiSession } from "./src/wnt12/api-session";
-import { createSyncApi } from "./src/wnt12/sync-api";
+} from 'react-native';
+import { createApplication } from './src/bootstrap/create-application';
+import { createApiSession } from './src/wnt12/api-session';
+import { createSyncApi } from './src/wnt12/sync-api';
 
 type Application = Awaited<ReturnType<typeof createApplication>>;
 type ApiSession = ReturnType<typeof createApiSession>;
 
 type StartupState =
-  | { status: "loading" }
-  | { status: "ready"; application: Application }
-  | { status: "error"; message: string };
+  | { status: 'loading' }
+  | { status: 'ready'; application: Application }
+  | { status: 'error'; message: string };
 
-type AuthMode = "login" | "register";
+type AuthMode = 'login' | 'register';
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "An unexpected startup error occurred.";
+  return error instanceof Error ? error.message : 'An unexpected startup error occurred.';
 }
 
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#f5f3ed',
+  },
+  content: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+    paddingVertical: 36,
+    gap: 16,
+  },
+  eyebrow: {
+    color: '#315c4b',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+  },
+  title: {
+    color: '#17251f',
+    fontSize: 34,
+    fontWeight: '700',
+    lineHeight: 42,
+  },
+  description: {
+    color: '#4b5a53',
+    fontSize: 17,
+    lineHeight: 25,
+  },
+  statusCard: {
+    alignItems: 'flex-start',
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    gap: 12,
+    marginTop: 16,
+    padding: 18,
+  },
+  accountCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    gap: 12,
+    marginTop: 4,
+    padding: 18,
+  },
+  sectionTitle: {
+    color: '#17251f',
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  fieldLabel: {
+    color: '#4b5a53',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: -8,
+  },
+  input: {
+    borderColor: '#cbd5cf',
+    borderRadius: 10,
+    borderWidth: 1,
+    color: '#17251f',
+    minHeight: 46,
+    paddingHorizontal: 12,
+  },
+  modeButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  modeButton: {
+    alignItems: 'center',
+    borderColor: '#cbd5cf',
+    borderRadius: 10,
+    borderWidth: 1,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 42,
+  },
+  modeButtonSelected: {
+    backgroundColor: '#e5eee9',
+    borderColor: '#315c4b',
+  },
+  modeButtonText: {
+    color: '#4b5a53',
+    fontWeight: '600',
+  },
+  modeButtonTextSelected: {
+    color: '#315c4b',
+    fontWeight: '700',
+  },
+  primaryButton: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: '#315c4b',
+    borderRadius: 10,
+    justifyContent: 'center',
+    minHeight: 46,
+    paddingHorizontal: 18,
+  },
+  primaryButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  secondaryButton: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    borderColor: '#315c4b',
+    borderRadius: 10,
+    borderWidth: 1,
+    justifyContent: 'center',
+    minHeight: 42,
+    paddingHorizontal: 16,
+  },
+  secondaryButtonText: {
+    color: '#315c4b',
+    fontWeight: '600',
+  },
+  statusText: {
+    color: '#315c4b',
+    fontSize: 16,
+  },
+  errorText: {
+    color: '#9b2c2c',
+    fontSize: 16,
+    lineHeight: 23,
+  },
+  retryButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#315c4b',
+    borderRadius: 10,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+  },
+  retryButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+});
+
 export default function App() {
-  const [startupState, setStartupState] = useState<StartupState>({ status: "loading" });
+  const [startupState, setStartupState] = useState<StartupState>({ status: 'loading' });
   const [retryCount, setRetryCount] = useState(0);
   const [apiSession, setApiSession] = useState<ApiSession | null>(null);
-  const [apiBaseUrl, setApiBaseUrl] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [apiBaseUrl, setApiBaseUrl] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [authMode, setAuthMode] = useState<AuthMode>("login");
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [authBusy, setAuthBusy] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
   const [conflictCount, setConflictCount] = useState(0);
-  const [accountMessage, setAccountMessage] = useState("");
+  const [accountMessage, setAccountMessage] = useState('');
   const [accountError, setAccountError] = useState(false);
-  const [syncMessage, setSyncMessage] = useState("");
+  const [syncMessage, setSyncMessage] = useState('');
   const [syncError, setSyncError] = useState(false);
 
   useEffect(() => {
     let isActive = true;
 
     async function prepareApplication() {
-      setStartupState({ status: "loading" });
+      setStartupState({ status: 'loading' });
       try {
         const session = createApiSession({ secureStore: SecureStore });
         const syncApi = createSyncApi({
@@ -60,12 +200,12 @@ export default function App() {
           getAccessToken: () => session.getAccessToken(),
         });
         const application = await createApplication({
-          openDatabase: () => SQLite.openDatabaseAsync("labsisd.db"),
+          openDatabase: () => SQLite.openDatabaseAsync('labsisd.db'),
           createId: () => Crypto.randomUUID(),
           syncApi,
         });
-        let restored: Awaited<ReturnType<ApiSession["restore"]>> = {
-          baseUrl: "",
+        let restored: Awaited<ReturnType<ApiSession['restore']>> = {
+          baseUrl: '',
           user: null,
         };
         try {
@@ -80,7 +220,7 @@ export default function App() {
           setApiSession(session);
           setApiBaseUrl(restored.baseUrl);
           setUserEmail(restored.user?.email || null);
-          setStartupState({ status: "ready", application });
+          setStartupState({ status: 'ready', application });
           try {
             const conflicts = await application.repositories.conflicts.list();
             setConflictCount(conflicts.length);
@@ -91,7 +231,7 @@ export default function App() {
         }
       } catch (error) {
         if (isActive) {
-          setStartupState({ status: "error", message: getErrorMessage(error) });
+          setStartupState({ status: 'error', message: getErrorMessage(error) });
         }
       }
     }
@@ -105,14 +245,14 @@ export default function App() {
   async function saveApiBaseUrl(): Promise<void> {
     if (!apiSession) {
       setAccountError(true);
-      setAccountMessage("API account services are not ready.");
+      setAccountMessage('API account services are not ready.');
       return;
     }
     try {
       const normalized = await apiSession.setBaseUrl(apiBaseUrl);
       setApiBaseUrl(normalized);
       setAccountError(false);
-      setAccountMessage("API server address saved securely.");
+      setAccountMessage('API server address saved securely.');
     } catch (error) {
       setAccountError(true);
       setAccountMessage(getErrorMessage(error));
@@ -122,19 +262,19 @@ export default function App() {
   async function authenticate(): Promise<void> {
     if (!apiSession) {
       setAccountError(true);
-      setAccountMessage("API account services are not ready.");
+      setAccountMessage('API account services are not ready.');
       return;
     }
     setAuthBusy(true);
-    setAccountMessage("");
+    setAccountMessage('');
     try {
       await apiSession.setBaseUrl(apiBaseUrl);
-      const user = authMode === "register"
+      const user = authMode === 'register'
         ? await apiSession.register(email, password)
         : await apiSession.login(email, password);
       setApiBaseUrl(apiSession.getBaseUrl());
       setUserEmail(user.email);
-      setPassword("");
+      setPassword('');
       setAccountError(false);
       setAccountMessage(`Signed in as ${user.email}.`);
     } catch (error) {
@@ -152,9 +292,9 @@ export default function App() {
     try {
       await apiSession.logout();
       setUserEmail(null);
-      setPassword("");
+      setPassword('');
       setAccountError(false);
-      setAccountMessage("Signed out. Your local data remains available offline.");
+      setAccountMessage('Signed out. Your local data remains available offline.');
     } catch (error) {
       setAccountError(true);
       setAccountMessage(getErrorMessage(error));
@@ -162,13 +302,13 @@ export default function App() {
   }
 
   async function synchronize(): Promise<void> {
-    if (startupState.status !== "ready" || !startupState.application.synchronization) {
+    if (startupState.status !== 'ready' || !startupState.application.synchronization) {
       setSyncError(true);
-      setSyncMessage("Synchronization is not ready.");
+      setSyncMessage('Synchronization is not ready.');
       return;
     }
     setSyncBusy(true);
-    setSyncMessage("");
+    setSyncMessage('');
     try {
       const pushed = await startupState.application.synchronization.pushPendingChanges();
       const pulled = await startupState.application.synchronization.pullChanges();
@@ -176,8 +316,8 @@ export default function App() {
       setConflictCount(conflicts.length);
       setSyncError(false);
       setSyncMessage(
-        `Sync complete: ${pushed.acknowledged} uploaded, ${pulled.applied} downloaded. ` +
-          `${conflicts.length} unresolved conflict${conflicts.length === 1 ? "" : "s"}.`,
+        `Sync complete: ${pushed.acknowledged} uploaded, ${pulled.applied} downloaded. `
+          + `${conflicts.length} unresolved conflict${conflicts.length === 1 ? '' : 's'}.`,
       );
     } catch (error) {
       setSyncError(true);
@@ -200,17 +340,19 @@ export default function App() {
         </Text>
 
         <View accessibilityLiveRegion="polite" style={styles.statusCard}>
-          {startupState.status === "loading" ? (
+          {startupState.status === 'loading' && (
             <>
               <ActivityIndicator color="#315c4b" />
               <Text style={styles.statusText}>Preparing local storage…</Text>
             </>
-          ) : startupState.status === "ready" ? (
+          )}
+          {startupState.status === 'ready' && (
             <Text style={styles.statusText}>Local storage is ready.</Text>
-          ) : (
+          )}
+          {startupState.status === 'error' && (
             <>
               <Text accessibilityRole="alert" style={styles.errorText}>
-                Could not prepare local storage: {startupState.message}
+                {`Could not prepare local storage: ${startupState.message}`}
               </Text>
               <Pressable
                 accessibilityLabel="Retry local storage initialization"
@@ -223,7 +365,7 @@ export default function App() {
             </>
           )}
         </View>
-        {startupState.status === "ready" && (
+        {startupState.status === 'ready' && (
           <View style={styles.accountCard}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>API account and sync</Text>
             <Text style={styles.fieldLabel}>API server URL</Text>
@@ -240,23 +382,23 @@ export default function App() {
             <Pressable
               accessibilityRole="button"
               disabled={authBusy || syncBusy}
-              onPress={() => void saveApiBaseUrl()}
+              onPress={() => { void saveApiBaseUrl(); }}
               style={styles.secondaryButton}
             >
               <Text style={styles.secondaryButtonText}>Save server URL</Text>
             </Pressable>
             {userEmail ? (
               <>
-                <Text style={styles.statusText}>Signed in as {userEmail}</Text>
+                <Text style={styles.statusText}>{`Signed in as ${userEmail}`}</Text>
                 <Text style={styles.statusText}>
                   {conflictCount === 0
-                    ? "No unresolved synchronization conflicts."
-                    : `${conflictCount} unresolved synchronization conflict${conflictCount === 1 ? "" : "s"}.`}
+                    ? 'No unresolved synchronization conflicts.'
+                    : `${conflictCount} unresolved synchronization conflict${conflictCount === 1 ? '' : 's'}.`}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
                   disabled={syncBusy || authBusy}
-                  onPress={() => void synchronize()}
+                  onPress={() => { void synchronize(); }}
                   style={styles.primaryButton}
                 >
                   {syncBusy
@@ -266,7 +408,7 @@ export default function App() {
                 <Pressable
                   accessibilityRole="button"
                   disabled={authBusy || syncBusy}
-                  onPress={() => void signOut()}
+                  onPress={() => { void signOut(); }}
                   style={styles.secondaryButton}
                 >
                   <Text style={styles.secondaryButtonText}>Sign out</Text>
@@ -275,7 +417,7 @@ export default function App() {
             ) : (
               <>
                 <View style={styles.modeButtons}>
-                  {(["login", "register"] as const).map((mode) => (
+                  {(['login', 'register'] as const).map((mode) => (
                     <Pressable
                       accessibilityRole="button"
                       accessibilityState={{ selected: authMode === mode }}
@@ -283,8 +425,14 @@ export default function App() {
                       onPress={() => setAuthMode(mode)}
                       style={[styles.modeButton, authMode === mode && styles.modeButtonSelected]}
                     >
-                      <Text style={authMode === mode ? styles.modeButtonTextSelected : styles.modeButtonText}>
-                        {mode === "login" ? "Sign in" : "Create account"}
+                      <Text
+                        style={
+                          authMode === mode
+                            ? styles.modeButtonTextSelected
+                            : styles.modeButtonText
+                        }
+                      >
+                        {mode === 'login' ? 'Sign in' : 'Create account'}
                       </Text>
                     </Pressable>
                   ))}
@@ -304,7 +452,7 @@ export default function App() {
                 <TextInput
                   accessibilityLabel="Password"
                   autoCapitalize="none"
-                  autoComplete={authMode === "register" ? "new-password" : "current-password"}
+                  autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
                   onChangeText={setPassword}
                   secureTextEntry
                   style={styles.input}
@@ -313,24 +461,26 @@ export default function App() {
                 <Pressable
                   accessibilityRole="button"
                   disabled={authBusy || syncBusy}
-                  onPress={() => void authenticate()}
+                  onPress={() => { void authenticate(); }}
                   style={styles.primaryButton}
                 >
-                  {authBusy
-                    ? <ActivityIndicator color="#ffffff" />
-                    : <Text style={styles.primaryButtonText}>
-                        {authMode === "register" ? "Create account" : "Sign in"}
-                      </Text>}
+                  {authBusy ? (
+                    <ActivityIndicator color="#ffffff" />
+                  ) : (
+                    <Text style={styles.primaryButtonText}>
+                      {authMode === 'register' ? 'Create account' : 'Sign in'}
+                    </Text>
+                  )}
                 </Pressable>
               </>
             )}
             {accountMessage ? (
-              <Text accessibilityRole={accountError ? "alert" : undefined} style={accountError ? styles.errorText : styles.statusText}>
+              <Text accessibilityRole={accountError ? 'alert' : undefined} style={accountError ? styles.errorText : styles.statusText}>
                 {accountMessage}
               </Text>
             ) : null}
             {syncMessage ? (
-              <Text accessibilityRole={syncError ? "alert" : undefined} style={syncError ? styles.errorText : styles.statusText}>
+              <Text accessibilityRole={syncError ? 'alert' : undefined} style={syncError ? styles.errorText : styles.statusText}>
                 {syncMessage}
               </Text>
             ) : null}
@@ -340,143 +490,3 @@ export default function App() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: "#f5f3ed",
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 28,
-    paddingVertical: 36,
-    gap: 16,
-  },
-  eyebrow: {
-    color: "#315c4b",
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 1.4,
-  },
-  title: {
-    color: "#17251f",
-    fontSize: 34,
-    fontWeight: "700",
-    lineHeight: 42,
-  },
-  description: {
-    color: "#4b5a53",
-    fontSize: 17,
-    lineHeight: 25,
-  },
-  statusCard: {
-    alignItems: "flex-start",
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    gap: 12,
-    marginTop: 16,
-    padding: 18,
-  },
-  accountCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    gap: 12,
-    marginTop: 4,
-    padding: 18,
-  },
-  sectionTitle: {
-    color: "#17251f",
-    fontSize: 20,
-    fontWeight: "700",
-  },
-  fieldLabel: {
-    color: "#4b5a53",
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: -8,
-  },
-  input: {
-    borderColor: "#cbd5cf",
-    borderRadius: 10,
-    borderWidth: 1,
-    color: "#17251f",
-    minHeight: 46,
-    paddingHorizontal: 12,
-  },
-  modeButtons: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  modeButton: {
-    alignItems: "center",
-    borderColor: "#cbd5cf",
-    borderRadius: 10,
-    borderWidth: 1,
-    flex: 1,
-    justifyContent: "center",
-    minHeight: 42,
-  },
-  modeButtonSelected: {
-    backgroundColor: "#e5eee9",
-    borderColor: "#315c4b",
-  },
-  modeButtonText: {
-    color: "#4b5a53",
-    fontWeight: "600",
-  },
-  modeButtonTextSelected: {
-    color: "#315c4b",
-    fontWeight: "700",
-  },
-  primaryButton: {
-    alignItems: "center",
-    alignSelf: "flex-start",
-    backgroundColor: "#315c4b",
-    borderRadius: 10,
-    justifyContent: "center",
-    minHeight: 46,
-    paddingHorizontal: 18,
-  },
-  primaryButtonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  secondaryButton: {
-    alignItems: "center",
-    alignSelf: "flex-start",
-    borderColor: "#315c4b",
-    borderRadius: 10,
-    borderWidth: 1,
-    justifyContent: "center",
-    minHeight: 42,
-    paddingHorizontal: 16,
-  },
-  secondaryButtonText: {
-    color: "#315c4b",
-    fontWeight: "600",
-  },
-  statusText: {
-    color: "#315c4b",
-    fontSize: 16,
-  },
-  errorText: {
-    color: "#9b2c2c",
-    fontSize: 16,
-    lineHeight: 23,
-  },
-  retryButton: {
-    alignSelf: "flex-start",
-    backgroundColor: "#315c4b",
-    borderRadius: 10,
-    minHeight: 44,
-    justifyContent: "center",
-    paddingHorizontal: 18,
-  },
-  retryButtonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-});

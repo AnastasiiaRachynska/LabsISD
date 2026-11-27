@@ -61,9 +61,9 @@ existing resource, authentication, or synchronization operation changes.
 |---|---|
 | `spec/openapi.yaml` | Add `GET /api/v1/health`, the `Health` tag, `REQ-F-040` metadata, and the response schema. No existing operation changes. |
 | `spec/srs.tex` | No in-place edit is made by this addendum. This approved addendum is the authoritative extension for `REQ-F-040` and `AC-F-040`; the baseline SRS may be consolidated later under the project owner's direction. |
-| Traceability matrix | The matrix now maps `REQ-F-040` / `AC-F-040` to WNT-18 and records the planned health endpoint tests and API implementation. Implementation evidence remains pending. |
-| Backend implementation | Add an unauthenticated `/api/v1/health` route before protected-route authentication. Do not query SQLite as part of this liveness endpoint. |
-| Tests | Add positive unauthenticated GET and negative unsupported-method cases to the WNT-11 integration suite. Verify exact response shape and absence of sensitive detail. |
+| Traceability matrix | The matrix maps `REQ-F-040` / `AC-F-040` to WNT-18, the health endpoint integration test, the production API route, the public liveness interface, and this addendum/OpenAPI/README documentation. |
+| Backend implementation | WNT-18 implements an unauthenticated `/api/v1/health` route before protected-route authentication. The route does not query SQLite. |
+| Tests | The WNT-11 integration suite verifies unauthenticated GET, exact response shape, and rejection of unsupported methods. Manual HTTP verification is recorded in the traceability matrix and WNT-18 logs. |
 | Logs and project plan | Record SPEC-ADDENDUM-GATE disposition and WNT-18 implementation evidence in `logs/`. Add WNT-18 to the project schedule only after scope approval and scheduling by the project owner. |
 | Mobile app and sync protocol | No impact. No change to authentication, OpenAPI resource CRUD, offline behavior, or synchronization payloads. |
 

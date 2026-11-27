@@ -1,4 +1,4 @@
-"use strict";
+'use strict';
 
 const SCHEMA_SQL = `
   PRAGMA foreign_keys = ON;
@@ -151,8 +151,18 @@ const SCHEMA_SQL = `
   );
 `;
 
-function createApiDatabase(databasePath = ":memory:") {
-  const { DatabaseSync } = require("node:sqlite");
+/**
+ * Opens a Node SQLite database and initializes the API schema and pragmas.
+ * The connection is closed if initialization fails.
+ *
+ * @param databasePath - SQLite path, defaulting to an in-memory database.
+ * @returns An open database connection that the caller must close.
+ * @throws {Error} If the database cannot be opened or initialized.
+ */
+function createApiDatabase(databasePath = ':memory:') {
+  // Load SQLite only when the server database is opened.
+  // eslint-disable-next-line global-require
+  const { DatabaseSync } = require('node:sqlite');
   const database = new DatabaseSync(databasePath);
   try {
     database.exec(SCHEMA_SQL);
