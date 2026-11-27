@@ -16,7 +16,7 @@ info:
     isolated to the authenticated user. Cross-user access returns 403.
 
     API contract rules, including pagination, conditional updates, idempotent
-    synchronization, cursor expiry, and Tag deletion effects, are defined by
+    synchronization, cursor validation, and Tag deletion effects, are defined by
     the relevant operation descriptions, parameters, schemas, and responses below.
   contact:
     name: Project API maintainers
@@ -1509,9 +1509,10 @@ paths:
       summary: Pull server changes
       description: |
         Returns changes and deletion tombstones only for the authenticated user.
-        The cursor is opaque and bound to that user. An omitted cursor starts
-        synchronization from the beginning. An expired cursor returns 410 Gone
-        and requires a full resynchronization.
+        The cursor is opaque, signed, and bound to that user. An omitted cursor
+        starts synchronization from the beginning. A malformed cursor returns
+        400 Bad Request; a cursor belonging to another user returns 403 Forbidden.
+        This implementation does not expire synchronization cursors.
       x-requirement-ids: [REQ-F-036, REQ-F-039]
       parameters:
         - name: cursor
@@ -1534,12 +1535,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '410':
-          description: Cursor expired; a full resynchronization is required.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Error'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
